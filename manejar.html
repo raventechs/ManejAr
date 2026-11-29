@@ -7,6 +7,7 @@
   v2.5.0: Plus «Análisis avanzado» (por hora, por km, comparativas): cuentas nuevas lo ven en la prueba o si el admin lo activa; cuentas anteriores no cambian.
   v2.4.0: al vencer la prueba o el plan YA NO se bloquea la app: sigue funcionando y aparece un cartel rojo titilante fijo, que no se puede cerrar, con botón para activar por WhatsApp. Solo el bloqueo manual del administrador sigue cortando el acceso. No toca datos ni reglas.
   v2.3.0: BACKUP completo: automático una vez por día al abrir (descarga el archivo y deja copia local de los últimos 7 días) + manual + RESTAURAR (junta con lo que ya hay). El archivo ya no lleva el estado de la cuenta (plan/vencimiento).
+  v2.5.1 (2026-11-29): muestrario en vivo (muestrario.html, sobre la demo): arriba el dueño ve en la solapa Flota lo que carga el chofer abajo, al instante. Sin cuenta ni nube.
   v2.2.0: modo demostración (?demo=1): 4 semanas de datos de ejemplo para capturas/ventas, sin cuenta ni nube, clave local aparte.
   v2.1.0: ingreso con Google (popup; redirect si el navegador bloquea popups) además de email+contraseña. Nombre tomado de la cuenta Google. Requiere activar proveedor Google en Firebase Auth.
   v2.0.2: WhatsApp de contacto cargado (5491136547592).
@@ -264,7 +265,7 @@ h4{margin:0;font-size:16px}
 'use strict';
 /* ====== CONFIG ====== */
 const DEMO=/[?&]demo=1/.test(location.search);
-const VER='2.5.0', KEY=DEMO?'manejar_demo':'manejar_v1', ADMIN_PIN='', ADMIN_EMAIL='rgaraventa@gmail.com', DAY=864e5, DEMO_DIAS=14;
+const VER='2.5.1', KEY=DEMO?'manejar_demo':'manejar_v1', ADMIN_PIN='', ADMIN_EMAIL='rgaraventa@gmail.com', DAY=864e5, DEMO_DIAS=14;
 const FB={apiKey:'AIzaSyBaoM5gbWV5DrRQ7tIUyEPE5oyR6H8hnBw',authDomain:'manejar-dfdd4.firebaseapp.com',projectId:'manejar-dfdd4',storageBucket:'manejar-dfdd4.firebasestorage.app',messagingSenderId:'409587508261',appId:'1:409587508261:web:15e0e6f6f28f18dfd90bcc'};
 const FB_ON=FB.apiKey!=='REEMPLAZAR' && typeof firebase!=='undefined' && !DEMO;
 const WHATSAPP='5491136547592'; /* número con código de país, ej 5491122334455 */
@@ -330,6 +331,38 @@ function seedDemo(){
 if(DEMO)seedDemo();
 function save(){S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('No se pudo guardar en el teléfono');}}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2600);}
+
+/* ====== MUESTRARIO (pantalla doble) ======
+   muestrario.html abre la demo dos veces: arriba el dueño de la flota (?demo=1&muestra=1&vista=dueno) y abajo el chofer
+   (?demo=1&muestra=1&vista=chofer). Lo que carga el chofer se guarda en una clave local compartida y el dueño lo ve en la
+   solapa Flota al instante (evento storage + BroadcastChannel). Todo es demo: sin cuenta ni nube. Sin muestra=1 no cambia nada. */
+const _MQ=new URLSearchParams(location.search);
+const MUESTRA=DEMO&&_MQ.get('muestra')==='1';
+const MVISTA=MUESTRA&&_MQ.get('vista')==='dueno'?'dueno':'chofer';
+const MKEY='manejar_muestra_chofer',MDIA=new Date().toDateString();
+let mCanal=null;try{if(MUESTRA)mCanal=new BroadcastChannel(MKEY);}catch(e){}
+function mLeer(){try{const j=JSON.parse(localStorage.getItem(MKEY)||'null');return j&&j.dia===MDIA&&Array.isArray(j.r)?j.r:null;}catch(e){return null;}}
+function mGuardar(){try{localStorage.setItem(MKEY,JSON.stringify({dia:MDIA,r:S.r}));if(mCanal)mCanal.postMessage(1);}catch(e){}}
+function mAvisar(txt){if(parent===window)return;try{parent.postMessage({rtMuestra:true,tipo:'marca',txt,vista:MVISTA},location.origin);}catch(e){}}
+/* el dueño arma su flota de ejemplo: Carlos (lo que carga la pantalla de abajo) y dos choferes más */
+function mArmarFlota(){
+  const rc=mLeer()||S.r,base=mArmarFlota.base=mArmarFlota.base||S.r.slice(),ext=(id,f,dt)=>base.map(r=>Object.assign({},r,{id:id+r.id,ts:r.ts+dt,inicio:r.inicio&&r.inicio+dt,fin:r.fin&&r.fin+dt,
+    monto:r.monto?Math.round(r.monto*f/100)*100:r.monto,comMonto:r.comMonto?r.comMonto*f:r.comMonto,choferUid:id})).filter(r=>r.ts<=Date.now());
+  FM={limiteChoferes:5,choferes:{carlos:{nombre:'Carlos',vehiculo:'Chevrolet Cronos'},ana:{nombre:'Ana',vehiculo:'Toyota Etios'},luis:{nombre:'Luis',vehiculo:'Fiat Cronos GNC'}}};
+  FD=rc.map(r=>Object.assign({},r,{choferUid:'carlos'})).concat(ext('ana',.85,-25*6e4),ext('luis',1.1,-50*6e4));
+}
+if(MUESTRA){
+  if(MVISTA==='chofer'){
+    const g=mLeer();if(g)S.r=g;else mGuardar();
+    const _save=save;save=function(){_save();mGuardar();};
+    const _ups=upsert;upsert=function(rec){const nuevo=!S.r.some(x=>x.id===rec.id);_ups(rec);
+      if(nuevo)mAvisar(rec.t==='v'?'Viaje '+fmt(rec.monto)+' · '+rec.plat:rec.t==='g'?(rec.sub||'Gasto')+' '+fmt(rec.monto):rec.t==='j'?'Arrancó la jornada':'Nuevo registro');};
+  }else{
+    S.flota={id:'DEMO24',rol:'owner'};S.cfg.nombre='Remises del Oeste';tab='flota';fper='sem';mArmarFlota();
+    const rec=()=>{mArmarFlota();if(tab==='flota')render();};
+    window.addEventListener('storage',e=>{if(e.key===MKEY)rec();});if(mCanal)mCanal.onmessage=rec;
+  }
+}
 
 /* ====== CÁLCULOS ======
    neto = cobrado − comisión de la plataforma  ("ingreso del trabajo")
@@ -682,7 +715,7 @@ function vHist(){const lst=S.r.filter(r=>hf==='todo'||r.t===hf).sort((a,b)=>b.ts
 
 function setFper(p){fper=p;render();}
 function vFlota(){
-  if(!FB_ON)return '<div class="card"><b>Plan Flota</b><p class="mut">Esta función necesita la configuración de nube. Pedí la activación.</p></div>';
+  if(!FB_ON&&!MUESTRA)return '<div class="card"><b>Plan Flota</b><p class="mut">Esta función necesita la configuración de nube. Pedí la activación.</p></div>';
   if(S.flota.rol!=='owner')return '<div class="card"><b>Plan Flota</b><p class="mut">Creá tu flota desde Ajustes para ver a tus choferes en tiempo real.</p><button class="btn" onclick="go(\'cfg\')">Ir a Ajustes</button></div>';
   const [a,b]=rango(fper),ids=Object.keys(FM.choferes||{}),by={};
   FD.forEach(r=>{(by[r.choferUid]=by[r.choferUid]||[]).push(r);});
@@ -948,7 +981,7 @@ async function syncAll(){if(!db||!me||S.flota.rol!=='driver')return;
 
 /* ====== ARRANQUE ====== */
 applyTema();render();
-setTimeout(chequearBackupDiario,5000);   // v2.3: backup automático diario
+if(!MUESTRA)setTimeout(chequearBackupDiario,5000);   // v2.3: backup automático diario
 setTimeout(()=>{const s=$('#splash');s.style.opacity='0';setTimeout(()=>s.remove(),500);},1300);
 setInterval(()=>{
   if(FB_ON&&gate==='app'&&!acceso().ok){evaluarAcceso();return;}
