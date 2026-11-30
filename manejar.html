@@ -241,8 +241,8 @@ h4{margin:0;font-size:16px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();
 })();
 </script>
-<script>/* Muestrario y acceso desde vendedores (?muestra=1 o ?vend=1): sin carteles de demo ni de prueba, que ensucian la vista */
-(function(){try{var q=new URLSearchParams(location.search);if(q.get('muestra')==='1'||q.get('vend')==='1')sessionStorage.setItem('rt_limpio','1');if(sessionStorage.getItem('rt_limpio')!=='1')return;window.RT_LIMPIO=true;var s=document.createElement('style');s.textContent='.banner{display:none!important}';document.head.appendChild(s);}catch(e){}})();</script>
+<script>/* Carteles al mostrar la app: «Prueba gratis» se oculta SOLO en la pantalla dividida (?muestra=1); «Modo demo» se oculta también al entrar desde vendedores (?vend=1, queda para la pestaña) */
+(function(){try{var q=new URLSearchParams(location.search),m=q.get('muestra')==='1';if(q.get('vend')==='1')sessionStorage.setItem('rt_vend','1');var v=m||sessionStorage.getItem('rt_vend')==='1',c='';if(m)c+='.banner.rt-prueba{display:none!important}';if(v)c+='.banner.rt-demo{display:none!important}';if(!c)return;var s=document.createElement('style');s.textContent=c;document.head.appendChild(s);}catch(e){}})();</script>
 </head>
 <body>
 <div id="splash"><div class="w">manej<span>Ar</span></div><div class="road"></div></div>
@@ -622,11 +622,11 @@ function vBlock(){
   <div class="mut" style="margin:6px 0 10px;text-align:center">Tus datos siguen guardados${me?' en la cuenta '+esc(me.email):''}.</div>
   <button class="link" onclick="salir()">Cerrar sesión</button></div></div>`;}
 function bannerCuenta(){
-  if(DEMO)return '<div class="banner amb"><span>MODO DEMO · datos de ejemplo</span></div>';
+  if(DEMO)return '<div class="banner amb rt-demo"><span>MODO DEMO · datos de ejemplo</span></div>';
   if(!FB_ON||esAdminCuenta())return '';const a=acceso();if(!a.ok)return '';
   if(a.tipo==='vencida')return '';
-  if(a.tipo==='demo')return `<div class="banner red"><span>Prueba gratis: te ${a.dias===1?'queda 1 día':'quedan '+a.dias+' días'}</span><button class="btn sm" style="background:#fff;color:#7f1d1d" onclick="openPlan()">Activar</button></div>`;
-  if(a.tipo==='activo'&&a.dias<=5)return `<div class="banner amb"><span>Tu cuenta vence en ${a.dias===1?'1 día':a.dias+' días'}</span><button class="btn sm" style="background:#2b1a00;color:#fff" onclick="openPlan()">Renovar</button></div>`;
+  if(a.tipo==='demo')return `<div class="banner red rt-prueba"><span>Prueba gratis: te ${a.dias===1?'queda 1 día':'quedan '+a.dias+' días'}</span><button class="btn sm" style="background:#fff;color:#7f1d1d" onclick="openPlan()">Activar</button></div>`;
+  if(a.tipo==='activo'&&a.dias<=5)return `<div class="banner amb rt-prueba"><span>Tu cuenta vence en ${a.dias===1?'1 día':a.dias+' días'}</span><button class="btn sm" style="background:#2b1a00;color:#fff" onclick="openPlan()">Renovar</button></div>`;
   return '';}
 function barraVencida(){
   let b=document.getElementById('barvenc');
