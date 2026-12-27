@@ -40,7 +40,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#12161D">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-512-apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -243,6 +243,55 @@ h4{margin:0;font-size:16px}
 </script>
 <script>/* Carteles al mostrar la app: «Prueba gratis» se oculta SOLO en la pantalla dividida (?muestra=1); «Modo demo» se oculta también al entrar desde vendedores (?vend=1, queda para la pestaña) */
 (function(){try{var q=new URLSearchParams(location.search),m=q.get('muestra')==='1';if(q.get('vend')==='1')sessionStorage.setItem('rt_vend','1');var v=m||sessionStorage.getItem('rt_vend')==='1',c='';if(m)c+='.banner.rt-prueba{display:none!important}';if(v)c+='.banner.rt-demo{display:none!important}';if(!c)return;var s=document.createElement('style');s.textContent=c;document.head.appendChild(s);}catch(e){}})();</script>
+<!-- RavenTechs · diseño base (solo aspecto) · manejAr en azul acero -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,700;112,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style id="raventechs-base">
+@font-face{font-family:'RT Cifras';src:url('fuentes/rt-cifras.woff2') format('woff2');unicode-range:U+0030-0039,U+0024,U+002C,U+002E;font-display:swap}
+:root{--bg:#12161D;--card:#1B212B;--card2:#252C38;--tx:#EDF0F5;--mut:#9AA3B2;--bd:#333C4A;--bar:#3A4658;
+  --ac:#93B4D4;--on-ac:#0E1C2A;--ok:#4CC38A;--amb:#F2B84B;--amb-bg:#F2B84B;--red:#F07A6A;
+  --rt-font:'RT Cifras','Atkinson Hyperlegible',system-ui,sans-serif;--rt-display:'Archivo',system-ui,sans-serif;
+  --rt-edge:color-mix(in srgb,var(--ac) 72%,#000);--rt-drop:color-mix(in srgb,var(--ac) 55%,#000)}
+[data-theme=light]{--bg:#EEF1F5;--card:#FFFFFF;--card2:#E3E8EF;--tx:#141A23;--mut:#566173;--bd:#C9D1DD;--bar:#B9C4D3;
+  --ac:#2F5A80;--on-ac:#FFFFFF;--ok:#1E8550;--amb:#9A6414;--amb-bg:#EBB04A;--red:#B4362A}
+html,body,button,input,select{font-family:var(--rt-font)!important}
+.logo,.big,.btn,.sh h3,h4,.kpi b,.sum b,input.money,#splash .w{font-family:var(--rt-display)!important;font-stretch:112%}
+.logo{letter-spacing:0!important}
+header{border-bottom:1px solid var(--bd)}
+.ib{box-shadow:0 2px 0 var(--bd)}
+.ib:active{transform:translateY(2px);box-shadow:none}
+.card{border-radius:14px!important;box-shadow:none!important}
+/* teclas */
+.btn{background:var(--ac)!important;color:var(--on-ac)!important;border:1.5px solid var(--rt-edge)!important;box-shadow:0 3px 0 var(--rt-drop)!important;border-radius:14px!important;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--rt-drop)!important}
+.btn.xl{box-shadow:0 4px 0 var(--rt-drop)!important}
+.btn.amb{background:var(--amb-bg)!important;color:#241600!important;border-color:color-mix(in srgb,var(--amb-bg) 72%,#000)!important;box-shadow:0 3px 0 color-mix(in srgb,var(--amb-bg) 55%,#000)!important}
+.banner.amb{background:var(--amb-bg)!important;color:#241600!important}
+.btn.red{background:var(--red)!important;color:#fff!important;border-color:color-mix(in srgb,var(--red) 72%,#000)!important;box-shadow:0 3px 0 color-mix(in srgb,var(--red) 55%,#000)!important}
+[data-theme=dark] .btn.red{color:#2A0A06!important}
+.btn.sec{background:var(--card2)!important;color:var(--tx)!important;border-color:var(--bd)!important;box-shadow:0 3px 0 var(--bd)!important}
+.chip{box-shadow:0 2px 0 var(--bd)}
+.chip.on{background:var(--ac)!important;border-color:var(--rt-edge)!important;color:var(--on-ac)!important;box-shadow:0 2px 0 var(--rt-drop)}
+.link{color:var(--ac)!important}
+input:focus,select:focus{outline:2px solid var(--ac);outline-offset:1px}
+nav button.on{color:var(--ac)!important}
+nav button.on i{transform:translateY(-1px)}
+/* ganancias en verde, el resto en azul acero */
+.pos,.on-dot{color:var(--ok)!important}
+.st.ok{background:color-mix(in srgb,var(--ok) 18%,transparent)!important;color:var(--ok)!important}
+.bt .s{color:var(--ok)!important}
+.bb.hi{background:var(--ac)!important}
+#splash{background:var(--bg)!important}
+#splash .w{color:var(--tx)!important}#splash .w span{color:var(--ac)!important}
+.road{background:var(--bd)!important}.road:after{background:var(--ac)!important}
+.wheel{color:var(--ac)!important}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+/* sello */
+.auth::after{content:"Hecho por RavenTechs";display:block;margin:18px auto 8px;padding-left:22px;width:max-content;
+  font:600 13px/18px var(--rt-display);font-stretch:112%;color:var(--mut);
+  background:no-repeat left center/18px 18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23768194' d='M6 30 L18 14 Q24 7 32 10 L44 14 L33 18 Q36 26 30 33 L22 41 L20 33 L10 36 Z'/%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:reduce){.btn,.ib{transition:none}}
+</style>
 </head>
 <body>
 <div id="splash"><div class="w">manej<span>Ar</span></div><div class="road"></div></div>
@@ -990,5 +1039,18 @@ setInterval(()=>{
   if(tab==='flota'||tab==='inicio')render();},60000);
 fbInit();
 </script>
+<script>/* RavenTechs · claro u oscuro según el teléfono, salvo que el chofer toque el botón de tema (solo aspecto) */
+(function(){try{
+  var mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');if(!mq||typeof applyTema!=='function')return;
+  var mano=false;try{mano=localStorage.getItem('rt_tema_mano')==='1';}catch(e){}
+  var orig=applyTema,origT=window.toggleTema;
+  function tel(){return mq.matches?'dark':'light';}
+  function pintar(){var t=tel();document.documentElement.setAttribute('data-theme',t);var b=document.getElementById('temaBtn');if(b)b.textContent=t==='dark'?'🌙':'☀️';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#12161D':'#EEF1F5';}
+  window.applyTema=function(){orig.apply(this,arguments);if(!mano)pintar();else{var m=document.querySelector('meta[name=theme-color]');if(m)m.content=S.cfg.tema==='dark'?'#12161D':'#EEF1F5';}};
+  if(origT)window.toggleTema=function(){if(!mano){S.cfg.tema=tel();mano=true;try{localStorage.setItem('rt_tema_mano','1');}catch(e){}}origT.apply(this,arguments);};
+  var f=function(){if(!mano)pintar();};if(mq.addEventListener)mq.addEventListener('change',f);else if(mq.addListener)mq.addListener(f);
+  window.applyTema();
+}catch(e){}})();</script>
+
 </body>
 </html>
